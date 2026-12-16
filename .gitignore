@@ -1,0 +1,21 @@
+# NSO microdata and any household-level derivative are NOT published
+data/*
+!data/README.md
+!data/food_groups.csv
+out/
+results/
+*.dta
+*.pkl
+*.npy
+*.npz
+paper/fig/*.png
+# LaTeX build files
+paper/*.aux
+paper/*.log
+paper/*.blg
+paper/*.out
+paper/*.fls
+paper/*.fdb_latexmk
+__pycache__/
+*.pyc
+.DS_Store

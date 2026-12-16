@@ -1,0 +1,243 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage[authoryear,round]{natbib}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\newcommand{\wt}{\tilde{w}}
+
+\title{Survey-weighted Bayesian latent class analysis of household food consumption patterns in Mongolia: evidence from the Household Socio-Economic Survey 2024--2025}
+\author{Enkhbayar Sundui\thanks{Corresponding author.} \and N. Purevtsogt\\[4pt]
+\small Department of Statistics and Applied Mathematics, School of Information Technology and Electronics,\\
+\small National University of Mongolia, Ulaanbaatar, Mongolia}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+National household budget surveys record what households consume, item by item, but official statistics usually summarise these data as average quantities of a few broad food groups. We identify household food consumption patterns in Mongolia from the 2024 and 2025 rounds of the Household Socio-Economic Survey (HSES; $n=15{,}513$ and $7{,}859$ households) using a weighted overfitted latent class analysis (WOLCA) that accounts for the stratified, clustered, unequal-probability design. Weekly consumption of 124 food items and of food prepared away from home was aggregated into 29 groups, each coded into four levels. Sampling weights enter through a pseudo-likelihood, the number of classes is chosen with an overfitted Dirichlet mixture, and posterior draws are rescaled with the \citet{williams2021} post-processing adjustment so that intervals reflect clustering and stratification. In 2024 the model identified five patterns: mixed staples consumed in moderate quantities (26.2\%; 95\% interval 22.9--29.6), a traditional pastoral pattern based on flour, mutton, dairy and tea (19.2\%), a diverse urban pattern with fruit, eggs, processed meat and fresh vegetables (18.8\%), a limited-variety staple-based pattern (18.1\%) and a diverse, high-quantity pattern (17.7\%). Design adjustment widened the intervals for class shares 2.5--5.3-fold (median design effect 3.8). The traditional pastoral pattern accounted for 58\% of households in the countryside, and the mixed-staples pattern, typical of large urban households with children, contained 59\% of households receiving food stamps. An independent fit to the 2025 data recovered all five patterns and two additional ones, one of which corresponds to the largest residual dependence in 2024 (mutton versus beef). Holding the 2024 profiles fixed, the share of urban households in the diverse urban pattern rose by 8.7 percentage points (5.6--11.7) between 2024 and 2025, while rural comparisons were affected by changes in data collection. The results show that design-consistent Bayesian clustering of routinely collected survey data can yield interpretable, reproducible dietary patterns for monitoring and targeting.
+\end{abstract}
+
+\noindent\textbf{Keywords:} latent class analysis; complex survey design; pseudo-likelihood; overfitted mixture; dietary patterns; household budget survey; Mongolia
+
+\section{Introduction}
+
+Dietary pattern analysis describes diets as combinations of foods rather than as single nutrients or items, which makes it suitable for studying how diets differ between population groups and how they change over time \citep{hu2002}. Mongolia offers a particularly informative setting. The traditional pastoral diet, dominated by meat, dairy products and flour, coexists with an urban diet that increasingly includes processed foods, fruit and vegetables, a contrast typical of the nutrition transition \citep{popkin1993}. Previous Mongolian studies have identified dietary patterns from individual dietary data \citep{dugee2009}, described the diet and nutritional status of adults including its seasonality \citep{bromage2020}, and derived food and nutrient intakes from household consumption and expenditure data \citep{bromage2018,delgermaa2023}.
+
+The Household Socio-Economic Survey (HSES) of the National Statistics Office of Mongolia (NSO) records the weekly consumption of 132 food items for a nationally representative sample of households. These data are collected every year, but official statistics summarise them as average consumption of broad food groups, which says little about how foods are combined within households. Latent class analysis \citep[LCA;][]{lazarsfeld1968,goodman1974} is a natural tool for this purpose: it groups households whose consumption profiles are similar and estimates the share of each group in the population. Applying LCA to survey data, however, raises two problems. First, the HSES oversamples rural areas and has household weights that vary more than 120-fold, so unweighted estimates of class shares are biased towards the oversampled strata \citep{pfeffermann1993,patterson2002}. Second, households in the same primary sampling unit (PSU) tend to consume similar foods, so intervals that treat households as independent are too narrow \citep{kish1965}.
+
+Recent Bayesian work addresses both problems. \citet{savitsky2016} showed that a pseudo-posterior based on a likelihood exponentiated by normalised sampling weights is consistent for population quantities under informative sampling, and \citet{williams2021} proposed a post-processing adjustment that rescales pseudo-posterior draws so that their spread matches the design-based sandwich variance. \citet{wu2024swolca} combined these ideas with an overfitted mixture \citep{rousseau2011,vanhavre2015} to choose the number of classes, and applied the resulting weighted overfitted LCA (WOLCA) and its supervised extension to dietary data from a U.S. survey \citep[see also][]{stephenson2024}.
+
+This paper applies WOLCA to the 2024 and 2025 HSES rounds. Our contributions are threefold. (i) We provide, to our knowledge, the first design-consistent latent class description of household food consumption patterns in Mongolia, with interval estimates that account for stratification and clustering. (ii) We quantify how much the design matters for this kind of analysis: the adjustment widens intervals for class shares by a factor of 2.5--5.3. (iii) We assess the reproducibility of the patterns by fitting the model independently to the 2025 data, and we estimate the change in the urban pattern distribution between the two years while holding the 2024 profiles fixed. The code is publicly available \citep{sundui2026code}.
+
+\section{Data}
+
+\subsection{Survey design}
+
+We used the HSES 2024 (detailed round; 15,513 households) and 2025 (abridged round; 7,859 households) microdata, which the NSO distributes through its microdata catalogue \citep{nso2026meta}. According to the survey metadata, both rounds used a two-stage probability design stratified by settlement type (Ulaanbaatar, aimag centres, soum centres and countryside). PSUs (enumeration areas in Ulaanbaatar, \textit{bag}s elsewhere) were selected with probability proportional to size, and households were selected within PSUs by simple random sampling: ten per PSU in 2024, and ten in Ulaanbaatar and aimag centres and eight in soum centres and the countryside in 2025. The response rates were 94.6\% in 2024 and 89.2\% in 2025. Because the stratum variable in the microdata combines soum centres and the countryside, we used three strata. Table~\ref{tab:design} shows that the sample allocation differs sharply from the population distribution. In 2024, for example, Ulaanbaatar contained 47.7\% of households but only 16.6\% of the sample, and household weights ranged from 6 to 752. Fieldwork ran throughout the year, with all households in a PSU interviewed in the same month.
+
+\begin{table}[t]
+\centering\small
+\caption{Sample design of the HSES 2024 and 2025.}\label{tab:design}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrrrr}
+\toprule
+Year & Stratum & Households & PSUs & \% of sample & \% of population & Weight range\\
+\midrule
+2024 & Ulaanbaatar & 2,577 & 297 & 16.6 & 47.7 & 39--752\\
+     & Aimag centres & 5,142 & 531 & 33.1 & 20.2 & 18--355\\
+     & Soum c.\ and countryside & 7,794 & 810 & 50.2 & 32.2 & 6--146\\
+     & Total & 15,513 & 1,638 & 100.0 & 100.0 & 6--752\\
+\addlinespace
+2025 & Ulaanbaatar & 2,000 & 268 & 25.4 & 48.5 & 121--617\\
+     & Aimag centres & 2,299 & 237 & 29.3 & 20.1 & 46--210\\
+     & Soum c.\ and countryside & 3,560 & 374 & 45.3 & 31.4 & 15--359\\
+     & Total & 7,859 & 879 & 100.0 & 100.0 & 15--617\\
+\bottomrule
+\end{tabular}
+\par\smallskip\raggedright\footnotesize Population shares are weighted. Source: HSES 2024 and 2025 microdata, authors' calculations.
+\end{table}
+
+\subsection{Food consumption variables}
+
+The HSES food module records, for each of 132 items, the quantity consumed during one week. Households in Ulaanbaatar and aimag centres keep a seven-day diary, whereas households in soum centres and the countryside report their consumption over the previous seven days. We excluded eight items that are not part of the household diet (tobacco, infant formula and complementary foods, food supplements and bottled water) and grouped the remaining 124 items into 28 groups on the basis of nutritional content, use and the specificities of the Mongolian diet. Characteristically Mongolian foods (horse and camel meat, traditional dairy products and \textit{airag}, fermented mare's milk) were kept separate. Expenditure on food prepared away from home, recorded in a separate module and excluding alcohol, formed the 29th group. Quantities were converted to kilogram equivalents and divided by the household's number of adult equivalents. The scale is a rounded version of the FAO/WHO/UNU energy-requirement ratios \citep{fao2004,weisell2012}: 0.4 for ages 0--4, 0.6 for 5--9, 0.8 for 10--14, 1.0 for men and 0.8 for women aged 15--59, and 0.8 for ages 60 and over. Guests were added as $0.8\times(\text{guest-days})/7$ adult equivalents.
+
+Following \citet{wu2024swolca}, each group was coded into four levels: 0 = not consumed during the survey week, and 1--3 = low, medium and high consumption, defined by the weighted terciles of consumption among consuming households. To keep the two years comparable, the 2024 terciles were applied to 2025. The exception is food prepared away from home, which is measured in local currency, so its terciles were computed separately for each year. A ``not consumed'' value means that the household did not consume the group in the survey week, not that it never does.
+
+\subsection{Household characteristics}
+
+To describe the patterns we used settlement type, survey quarter, household size, the number of children under 15, the presence of a member aged 60 or over, the sex and age of the household head, and whether the household kept livestock in the last 12 months (``herder household''). Food-stamp receipt was defined as any member having received income from the government's Food and Nutrition Support Service in the last 12 months. In 2024, 251 households received food stamps (weighted 1.6\%, standard error 0.15), and in 2025, 109 households (1.3\%).
+
+\section{Methods}
+
+\subsection{Latent class model}
+
+Let $x_{ij}\in\{0,\dots,R-1\}$, with $R=4$, be the consumption level of household $i=1,\dots,n$ for food group $j=1,\dots,J$, with $J=29$. The LCA model assumes that each household belongs to one of $K$ latent classes, $c_i=k$ with probability $\pi_k$, and that the food groups are independent given the class:
+\begin{equation}
+P(\mathbf{x}_i\mid\bm\pi,\bm\theta)=\sum_{k=1}^K \pi_k\prod_{j=1}^J\prod_{r=0}^{R-1}\theta_{jkr}^{\mathbb{1}(x_{ij}=r)},\label{eq:lca}
+\end{equation}
+where $\theta_{jkr}=P(x_{ij}=r\mid c_i=k)$ is the consumption profile of class $k$. Dependence between food groups is explained entirely by class membership. The priors are conjugate, $\bm\pi\sim\mathrm{Dir}(\alpha,\dots,\alpha)$ and $\bm\theta_{jk\cdot}\sim\mathrm{Dir}(1,\dots,1)$, so the Gibbs sampler alternates between drawing $c_i$ from its multinomial full conditional and drawing $\bm\pi$ and $\bm\theta$ from Dirichlet distributions updated with class counts.
+
+\subsection{Survey weights}
+
+Following \citet{savitsky2016}, each household's likelihood contribution is raised to the power of its normalised weight $\wt_i = w_i\,n/\sum_l w_l$, which gives the pseudo-posterior
+\begin{equation}
+\tilde p(\bm\Theta\mid\mathbf{x}) \propto p(\bm\Theta)\prod_{i=1}^n P(\mathbf{x}_i\mid\bm\Theta)^{\wt_i},\qquad \bm\Theta=(\bm\pi,\bm\theta).\label{eq:pseudo}
+\end{equation}
+Normalising the weights to sum to $n$ keeps the spread of the pseudo-posterior on the scale of the sample size. In the Gibbs sampler, the counts in the Dirichlet updates are replaced by sums of normalised weights. For 2024, the weights have mean 64.3 (997,023 households represented by 15,513 interviews).
+
+\subsection{Number of classes}
+
+The number of classes was chosen with an overfitted mixture \citep{rousseau2011,vanhavre2015}. In an adaptive stage we set $K=30$ and $\alpha=1/30$. Because $\alpha$ is smaller than half the dimension of each class's parameter vector ($d=J(R-1)=87$), the posterior weights of superfluous classes shrink towards zero. For each retained draw we counted the classes with $\pi_k>0.05$, and we took the median of these counts as $K^*$. In a fixed stage the model was refitted with $K=K^*$ and $\alpha=1$. The adaptive stage ran for 3,000 iterations (1,500 burn-in, thinning 3; 500 draws) and the fixed stage for 6,000 iterations (3,000 burn-in, thinning 3; 1,000 draws). The random seeds were fixed (31 and 32 for 2024; 51 and 52 for 2025). Label switching \citep{stephens2000} was resolved by permuting the classes of each draw to minimise the $L_1$ distance $\sum_{k}\sum_{j}\sum_{r}|\theta^{(m)}_{j\sigma(k)r}-\theta^{\mathrm{ref}}_{jkr}|$ to a reference draw from the middle of the chain, solved with the Hungarian algorithm. Classes were then ordered by posterior mean size.
+
+\subsection{Variance adjustment}
+
+The pseudo-posterior \eqref{eq:pseudo} ignores clustering, so its intervals are too narrow. We applied the adjustment of \citet{williams2021}. The parameters are first mapped to an unconstrained vector $\bm\varphi$ by log-ratio transforms, $\varphi^\pi_k=\log(\pi_k/\pi_K)$ and $\varphi^\theta_{jkr}=\log(\theta_{jkr}/\theta_{jk,R-1})$. With $l_i(\bm\varphi)$ the class-marginal log-likelihood of household $i$, we compute at the posterior mean $\bar{\bm\varphi}$
+\begin{equation}
+\mathbf{H}=-\sum_{i=1}^n \wt_i\,\nabla^2 l_i(\bar{\bm\varphi}),\qquad
+\mathbf{J}_\mathrm{d}=\sum_h \frac{m_h}{m_h-1}\sum_{p\in h}(\mathbf{t}_{hp}-\bar{\mathbf{t}}_h)(\mathbf{t}_{hp}-\bar{\mathbf{t}}_h)^\top,
+\end{equation}
+where $\mathbf{t}_{hp}=\sum_{i\in(h,p)}\wt_i\nabla l_i(\bar{\bm\varphi})$ is the weighted score total of PSU $p$ in stratum $h$, $m_h$ is the number of PSUs in the stratum and $\bar{\mathbf{t}}_h$ is their mean. This is the standard with-replacement approximation to the design variance of a total. With $\mathbf{V}_1=\mathbf{H}^{-1}\mathbf{J}_\mathrm{d}\mathbf{H}^{-1}$ (sandwich) and $\mathbf{V}_2=\mathbf{H}^{-1}$ (pseudo-posterior), each draw is rescaled as $\bm\varphi^{(m)}_{\mathrm{adj}}=(\bm\varphi^{(m)}-\bar{\bm\varphi})\mathbf{V}_2^{-1/2}\mathbf{V}_1^{1/2}+\bar{\bm\varphi}$ and transformed back. Gradients and Hessians were computed by automatic differentiation. We summarise the size of the adjustment by the median, over parameters, of the ratio of the diagonal elements of $\mathbf{V}_1$ and $\mathbf{V}_2$, which we call the parameter design effect.
+
+\subsection{Describing the classes}
+
+Each household's class membership probabilities $p_{ik}=P(c_i=k\mid\mathbf{x}_i)$ were computed at the adjusted posterior means. Characteristics of class $k$ were estimated with the ratio estimator $\hat R_k=\sum_i w_i p_{ik} a_i/\sum_i w_i p_{ik}$, where $a_i$ is a household characteristic. Its standard error was obtained by Taylor linearisation, using the same stratified with-replacement formula as $\mathbf{J}_\mathrm{d}$ \citep{lumley2010}. These standard errors reflect sampling uncertainty but not uncertainty in the model parameters. Model fit was checked by comparing model-implied marginal probabilities $P(x_j=r)$ and pairwise co-consumption probabilities $P(x_j>0,x_l>0)$ with their design-weighted sample counterparts.
+
+\subsection{Replication and change between 2024 and 2025}
+
+The 2025 data were analysed in two ways. First, WOLCA was fitted independently to the 2025 data with the same settings, and each 2025 class was matched to the closest 2024 class by the Hungarian algorithm, using the mean absolute difference in profiles $\frac{1}{J}\sum_j\sum_r|\theta^{2024}_{jkr}-\theta^{2025}_{jk'r}|$. Second, to compare the distribution of patterns on a common basis, we held the 2024 profiles $\bm\theta^{2024}$ fixed. We estimated the class shares of each subpopulation and year by a weighted EM algorithm over $\bm\pi$ alone, and we estimated the shares and their standard errors with the ratio estimator above. The two survey rounds are independent cross-sections (household identifiers do not link households across years), so differences were assigned standard errors $\sqrt{\mathrm{se}_{2024}^2+\mathrm{se}_{2025}^2}$.
+
+\section{Results}
+
+\subsection{Number of classes and convergence}
+
+In the 2024 adaptive stage, the number of classes larger than 5\% was 4 in 17.0\% of draws, 5 in 41.8\%, 6 in 32.2\% and 7 in 7.4\%, giving $K^*=5$. In the fixed stage, the effective sample sizes of the class shares were 115--256 out of 1,000 draws (median over all profile parameters 684, minimum 115). The adjustment involved 439 parameters. $\mathbf{H}$ was positive definite, and the median parameter design effect was 3.82. The adjusted 95\% intervals for the class shares were 2.5--5.3 times wider than the unadjusted ones (Table~\ref{tab:classes}). Classes were well separated: the median of the largest membership probability was 0.93, 71.4\% of households (weighted) had a largest probability above 0.8, and the entropy-based $R^2$ was 0.78.
+
+\subsection{Five consumption patterns in 2024}
+
+Figure~\ref{fig:profiles} shows the expected consumption level $\sum_r r\,\theta_{jkr}$ of each food group in each class, and Table~\ref{tab:classes} gives the class shares and the probabilities of consuming selected groups. We label the patterns as follows.
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.78\textwidth]{fig/fig1_profiles2024.pdf}
+\caption{Food consumption profiles of the five WOLCA classes, HSES 2024: expected consumption level of each food group (0 = not consumed, 1 = low, 2 = medium, 3 = high). Column headers give the design-adjusted population share of each class.}\label{fig:profiles}
+\end{figure}
+
+\begin{table}[t]
+\centering\small
+\caption{Class shares and probability of consuming selected food groups (\%), WOLCA, HSES 2024.}\label{tab:classes}
+\setlength{\tabcolsep}{3pt}\footnotesize
+\begin{tabular}{lrrrrrr}
+\toprule
+ & P1 & P2 & P3 & P4 & P5 & \\
+ & Mixed & Traditional & Diverse & Limited & Diverse, & Popu-\\
+ & staples & pastoral & urban & variety & high qty & lation\\
+\midrule
+Share, adjusted (95\% interval) & 26.2 & 19.2 & 18.8 & 18.1 & 17.7 & \\
+ & (22.9--29.6) & (13.8--26.0) & (15.6--22.6) & (14.2--21.9) & (14.9--20.6) & \\
+Share, unadjusted (95\% interval) & (25.0--27.6) & (17.9--20.2) & (17.7--20.1) & (17.1--19.1) & (16.8--18.8) & \\
+Interval width ratio & 2.5 & 5.3 & 3.0 & 3.8 & 2.8 & \\
+Expected number of groups consumed & 13.6 & 11.7 & 17.4 & 10.1 & 16.1 & \\
+\addlinespace
+Bread & 87 & 35 & 94 & 60 & 91 & 74\\
+Mutton, goat meat & 80 & 82 & 66 & 66 & 76 & 75\\
+Beef & 52 & 32 & 67 & 47 & 49 & 50\\
+Traditional dairy products & 17 & 58 & 35 & 8 & 36 & 30\\
+Milk, yoghurt, dairy (industrial) & 79 & 91 & 95 & 59 & 94 & 83\\
+Animal fats & 36 & 50 & 41 & 14 & 45 & 37\\
+Eggs & 46 & 6 & 82 & 21 & 65 & 44\\
+Poultry, pork, fish & 12 & 0 & 45 & 4 & 19 & 16\\
+Processed meat, ready meals & 24 & 3 & 67 & 11 & 41 & 29\\
+Fruit & 19 & 15 & 64 & 13 & 57 & 32\\
+Other fresh vegetables & 22 & 1 & 75 & 8 & 42 & 29\\
+Sugar, confectionery & 61 & 77 & 79 & 36 & 79 & 66\\
+Sugary drinks, juices & 29 & 17 & 69 & 16 & 55 & 37\\
+Food prepared away from home & 10 & 2 & 29 & 9 & 13 & 12\\
+\bottomrule
+\end{tabular}
+\par\smallskip\raggedright\footnotesize Consumption probability $=1-\theta_{jk0}$ at the posterior mean; population column: design-weighted share of households consuming the group in the survey week. Interval width ratio: width of the adjusted interval divided by the width of the unadjusted interval.
+\end{table}
+
+\textbf{P1, Mixed staples (26.2\%).} Households in this pattern consume a broad set of staples (bread 87\%, rice 97\%, potatoes 96\%, staple vegetables 97\%), mostly at low to medium levels, but little fruit (19\%) or traditional dairy (17\%). Two thirds (65.7\%) live in Ulaanbaatar. Households are large (4.2 members, 1.5 children under 15), and 3.5\% receive food stamps (95\% CI 2.7--4.3), compared with 0.7--1.2\% in the other classes. P1 contains 58.6\% (SE 3.4) of all food-stamp recipients but 25.8\% of non-recipients.
+
+\textbf{P2, Traditional pastoral (19.2\%).} This pattern combines high consumption of flour (expected level 2.8), mutton and goat meat (82\% consuming), milk (91\%), tea (96\%), traditional dairy products (58\%) and animal fats (50\%), with almost no poultry, pork, fish, processed meat, eggs or fresh vegetables. Three quarters of these households (74.1\%) keep livestock, and 82.4\% live in soum centres or the countryside.
+
+\textbf{P3, Diverse urban (18.8\%).} P3 is the most diverse pattern (17.4 groups expected). It is characterised by poultry, pork and fish (45\%), processed meat and ready meals (67\%), eggs (82\%), fruit (64\%), other fresh vegetables (75\%), canned vegetables (33\%), sugary drinks (69\%) and food prepared away from home (29\%), together with the lowest flour consumption. Eighty per cent of these households live in Ulaanbaatar. They are large (4.1 members), have the youngest heads (43.9 years) and include many children (1.5).
+
+\textbf{P4, Limited variety (18.1\%).} P4 is the least diverse pattern (10.1 groups expected). A few staples (flour, rice, potatoes and staple vegetables; expected levels 2.0--2.2) are consumed in medium to high quantities, while milk (59\%), traditional dairy (8\%), fruit (13\%) and sweets (36\%) are consumed less than in any other pattern and eggs only by 21\%. Households are small (2.5 members) with the oldest heads (51.5 years). A third (32.6\%) are female-headed, and 35.9\% have a member aged 60 or over. They are found in all settlement types.
+
+\textbf{P5, Diverse, high quantity (17.7\%).} This pattern consumes staples, milk, pastries, sugar and vegetable oil at medium to high levels (expected levels 1.7--2.4) and has the highest \textit{airag} consumption (8\%). It is over-represented in aimag centres (37.4\% of the class versus 20.2\% of all households), and households are small (2.8 members).
+
+Figure~\ref{fig:location} shows the pattern distribution by settlement type. P2 accounted for 57.8\% (SE 1.6) of countryside households but only 2.5\% of Ulaanbaatar households, whereas P1 and P3 together accounted for 67.8\% of households in Ulaanbaatar. Seasonal differences were modest. The share of P2 was 22.1\% (SE 1.7) in the third quarter (July--September) compared with 17.3--19.4\% in the other quarters, and the share of P4 declined from 20.6\% (SE 1.1) in the first quarter to 16.2\% (SE 1.2) in the fourth.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{fig/fig2_location.pdf}
+\caption{Distribution of consumption patterns by settlement type, HSES 2024 (design-weighted, \%; labels shown for segments of 6\% or more).}\label{fig:location}
+\end{figure}
+
+\subsection{Model fit}
+
+All 116 model-implied marginal probabilities (29 groups $\times$ 4 levels) lay within the 95\% confidence intervals of the observed proportions. The mean absolute difference was 0.10 percentage points and the maximum 0.34 (Figure~\ref{fig:fit}a). For the 406 pairs of food groups, the mean absolute difference between model-implied and observed co-consumption was 0.47 percentage points, compared with 1.20 under independence, and 98.5\% of pairs were within 2 percentage points, compared with 81.3\% under independence (Figure~\ref{fig:fit}b). The largest residual concerns mutton and beef: 25.8\% of households consumed both, whereas the model implies 36.6\%. Within classes the two meats are consumed together less often than conditional independence implies, which is consistent with substitution between them; five classes do not capture this local dependence. This is consistent with the 32.2\% of adaptive-stage draws that supported six classes.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{fig/fig4_fit.pdf}
+\caption{Model fit, WOLCA, HSES 2024. (a) Model-implied versus observed proportions for each food group and consumption level; horizontal bars are 95\% design-based confidence intervals. (b) Model-implied versus observed proportions of households consuming both groups of a pair, under WOLCA and under independence between groups.}\label{fig:fit}
+\end{figure}
+
+\subsection{Replication with the 2025 data}
+
+The independent 2025 fit chose $K^*=7$ (6 classes in 15.4\% of adaptive-stage draws, 7 in 53.8\%, 8 in 28.2\%). The median parameter design effect was 3.13. All five 2024 patterns were recovered, with mean absolute profile differences of 0.109 (P4), 0.117 (P1), 0.127 (P3), 0.187 (P5) and 0.191 (P2) (Appendix Figure~\ref{fig:prof25}). The two additional classes were distinct from all 2024 profiles (nearest distances 0.262 and 0.380). One (16.4\%, 95\% interval 14.4--18.5) is a beef-based pattern: every household in it consumed beef, and only 21\% consumed mutton. This is the mutton--beef substitution that appeared as the largest residual dependence in 2024. The other (12.0\%, 8.7--15.9) is a second pastoral pattern with more traditional dairy (74\%), dried meat and offal (33\%) and horse and camel meat (26\%) than P2.
+
+\subsection{Change in urban patterns, 2024--2025}
+
+Holding the 2024 profiles fixed, the share of urban households (Ulaanbaatar and aimag centres) in the diverse urban pattern P3 rose from 28.1\% to 36.8\%. This is an increase of 8.7 percentage points (95\% CI 5.6--11.7). The share in the diverse, high-quantity pattern P5 fell by 4.7 points (2.9--6.6), and the share in the limited-variety pattern P4 fell by 2.2 points (0.4--3.9). The shares of P1 ($-1.6$; $-4.2$ to $0.9$) and P2 ($-0.2$) did not change significantly (Figure~\ref{fig:urban}). In Ulaanbaatar alone the increase in P3 was 8.3 points (4.2--12.4).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.88\textwidth]{fig/fig3_urban_change.pdf}
+\caption{Distribution of urban households (Ulaanbaatar and aimag centres) across the 2024 patterns, 2024 and 2025. Shares were estimated with the 2024 profiles held fixed; bars are 95\% design-based confidence intervals.}\label{fig:urban}
+\end{figure}
+
+We do not interpret the corresponding rural comparison. Among households in soum centres and the countryside, the weighted share consuming a food group changed between the two years by 6.8 percentage points on average across the 29 groups, compared with 1.7 points in urban areas. The rural changes include sugary drinks (22.9\% to 44.1\%), traditional dairy products (42.9\% to 61.3\%), sugar and confectionery (67.6\% to 82.8\%) and animal fats (34.4\% to 48.0\%), and the average number of groups consumed rose from 11.9 to 13.9, against 14.6 to 14.9 in urban areas. Changes of this size in a single year are implausible. They coincided with changes in data collection: the 2025 round moved from CSPro to Survey Solutions, the number of households per PSU in soum centres and the countryside fell from ten to eight, the response rate fell, and the round was abridged \citep{nso2026meta}. The recall method used in rural areas was the same in both years. Applied to the 2025 rural data, the 2024 profiles imply a fall of 14.1 points in P4 and a rise of 10.8 points in P5, which we regard as reflecting these measurement changes rather than real dietary change.
+
+The concentration of food-stamp recipients in P1 was reproduced in 2025: 2.9\% (SE 0.4) of P1 households received food stamps, compared with 0.4--1.3\% in the other patterns.
+
+\section{Discussion}
+
+Using two rounds of a national household budget survey, we identified five household food consumption patterns in Mongolia that are well separated, fit the observed marginal and pairwise consumption closely, and are interpretable in terms of settlement type and household composition. The traditional pastoral pattern (P2) dominates the countryside and is closely linked to livestock keeping. The diverse urban pattern (P3), characterised by animal foods other than red meat, processed foods, fruit and fresh vegetables, is concentrated in Ulaanbaatar. Its share among urban households increased by about nine percentage points in one year when measured against fixed 2024 profiles, consistent with continued dietary diversification in cities. The limited-variety pattern (P4), with low consumption of dairy, eggs and fruit, is typical of small, older and often female-headed households, and may indicate nutritional vulnerability that average consumption statistics do not reveal.
+
+Two findings are relevant for policy. First, households receiving food stamps were concentrated not in the least diverse pattern but in the mixed-staples pattern P1, which consists mainly of large urban families with children and consumes a moderate quantity of staples per adult equivalent. Second, the patterns provide a compact summary that can be updated each year from routinely collected data at no additional cost.
+
+Methodologically, the analysis shows that the survey design cannot be ignored. With a median parameter design effect of 3.8, unadjusted pseudo-posterior intervals would have been two to five times too narrow, which would greatly overstate the precision of class shares. For the 29 consumption indicators, the median design effect was 1.9 in Ulaanbaatar, 3.5 in aimag centres and 4.8 in soum centres and the countryside, where households in the same \textit{bag} are likely to share food sources. The independent 2025 fit recovered all 2024 patterns, which supports their reproducibility. The beef-based class that emerged in 2025 matched the largest local dependence in 2024 and was supported by a third of the 2024 adaptive-stage draws. This suggests that the choice between five and six classes in 2024 reflects a genuine but weak substructure rather than an artefact.
+
+The study has limitations. (i) Consumption was observed for a single week, so the patterns describe weekly household consumption rather than habitual individual diets, and a ``not consumed'' value may reflect purchase timing. (ii) Urban households kept diaries while rural households used recall, so urban--rural differences combine dietary and measurement differences. (iii) Convergence was assessed with effective sample sizes from a single chain and the stability of the number of classes, not with multiple chains and $\widehat{R}$ \citep{vehtari2021}. (iv) Residual within-class dependence, notably between mutton and beef, was identified from pairwise residuals rather than with formal local-dependence statistics. (v) The standard errors of class characteristics do not include uncertainty in the model parameters. (vi) The 2024--2025 comparison relies on two independent cross-sections, so it describes changes in the population distribution, not transitions of individual households, and rural comparisons are affected by the measurement changes described above. Future work could link the patterns to nutrient intakes using food composition tables \citep{bromage2018} and incorporate seasonality directly in the model.
+
+\section*{Data and code availability}
+The HSES microdata are owned by the National Statistics Office of Mongolia and can be obtained, after registration, from its microdata catalogue (\url{https://nada.nso.mn}; HSES 2024: catalogue 118, HSES 2025: catalogue 125). The analysis code, including data preparation and the food-group mapping, is available at \url{https://github.com/enkhbayar-sundui/mongolia-dietary-patterns-hses}. No household-level data are distributed with the code.
+
+\bibliographystyle{apalike}
+\bibliography{refs}
+
+\clearpage
+\appendix
+\section{Supplementary figure}
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\textwidth]{fig/figA1_profiles2025.pdf}
+\caption{Food consumption profiles of the seven WOLCA classes fitted independently to the HSES 2025 data (expected consumption level). Column headers give the matched 2024 pattern (``New'' for classes not matched to a 2024 pattern) and the design-adjusted population share.}\label{fig:prof25}
+\end{figure}
+
+\end{document}
